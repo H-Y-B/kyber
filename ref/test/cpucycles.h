@@ -3,6 +3,17 @@
 
 #include <stdint.h>
 
+
+#if defined(__riscv)
+
+static inline uint64_t cpucycles(void) {
+  unsigned long times;
+  asm volatile ("rdtime %0" : "=r" (times));
+  return times;
+}
+
+#else
+
 #ifdef USE_RDPMC  /* Needs echo 2 > /sys/devices/cpu/rdpmc */
 
 static inline uint64_t cpucycles(void) {
@@ -25,6 +36,8 @@ static inline uint64_t cpucycles(void) {
 
   return result;
 }
+
+#endif
 
 #endif
 
